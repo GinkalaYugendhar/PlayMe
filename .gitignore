@@ -1,0 +1,26 @@
+# Build output
+target/
+node_modules/
+coverage/
+
+# Runtime data
+data/
+*.log
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# IDEs and OS files
+.idea/
+.vscode/
+*.iml
+*.iws
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+__MACOSX/
+

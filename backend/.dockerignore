@@ -1,0 +1,11 @@
+.git
+.github
+.idea
+.vscode
+target
+node_modules
+data
+*.md
+!README.md
+docs
+.env

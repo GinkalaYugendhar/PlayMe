@@ -1,0 +1,54 @@
+# PlayMe: MySQL + Spring Boot API + React web app (nginx).
+#   cp .env.example .env   (then edit the secrets)
+#   docker compose up --build
+# Open http://localhost:8080 (APP_PORT). Only the web container is published; nginx forwards /api to the backend.
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-playme}
+      MYSQL_USER: ${MYSQL_USER:-playme}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE:-playme}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8
+      DB_USERNAME: ${MYSQL_USER:-playme}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      PLAYME_JWT_SECRET: ${PLAYME_JWT_SECRET:?Set PLAYME_JWT_SECRET in .env (32+ random characters)}
+      PLAYME_ADMIN_EMAIL: ${PLAYME_ADMIN_EMAIL:-}
+      PLAYME_ADMIN_PASSWORD: ${PLAYME_ADMIN_PASSWORD:-}
+      PLAYME_PUBLIC_URL: ${PLAYME_PUBLIC_URL:-http://localhost:8080}
+      PLAYME_CORS_ORIGINS: ${PLAYME_CORS_ORIGINS:-}
+    volumes:
+      - media:/data/media
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8080}:80"
+
+volumes:
+  db-data:
+  media:
