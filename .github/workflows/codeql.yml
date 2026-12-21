@@ -26,11 +26,11 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-      - uses: github/codeql-action/init@v3
+      - uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
       - name: Build (Java only)
         if: matrix.language == 'java-kotlin'
         working-directory: backend
         run: ./mvnw -B -DskipTests package
-      - uses: github/codeql-action/analyze@v3
+      - uses: github/codeql-action/analyze@v4
